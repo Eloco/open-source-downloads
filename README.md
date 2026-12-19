@@ -53,6 +53,16 @@ repository for the same reason (secrets `RADAR_SITE_URL`, `RADAR_WORKER_NAME`).
 The same `deploy-worker.yml` deploys it as a separate job, reusing the existing Cloudflare
 secrets — that is the reason the Worker source lives here rather than in the radar repository.
 
+### Aviation/marine radar worker
+
+`worker-aviation/` is a read-only Worker for the aviation/marine warning
+radar. Actions fetches the sources every 5 minutes (see
+`schedule-aviation.yml`) and publishes the snapshot to the source
+repository's `data` branch; the Worker only reads it. It replaces a
+cron-driven Worker that wrote KV on every run and exceeded the free
+daily KV write quota, so it deliberately has no cron trigger and no KV
+binding. Deployment is not wired into `deploy-worker.yml` yet.
+
 ## Tasks
 
 | Repository ID | Target | Task | What it collects |
@@ -61,6 +71,7 @@ secrets — that is the reason the Worker source lives here rather than in the r
 | `1501937127` | `Eloco/quantum-threat-radar` | `paperwatch` | arXiv preprints on the ECDLP quantum threat |
 | `1502199766` | `Eloco/leak-sentinel` | `postings` | Leak-site posting index |
 | `1502251680` | `Eloco/wiki-leak-sentinel` | `archives` | Wiki-based leak archive index |
+| `1500056286` | `Eloco/aviation-marine-radar-src` | `events` | Aviation/marine warning radar (every 5 minutes, squash history) |
 
 > `Eloco/esp32-playground` is deliberately **not** registered here: that repository already
 > collects, ranks, renders and deploys its own index from `.github/workflows/update.yml`, and a
