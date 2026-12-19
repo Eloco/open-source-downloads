@@ -1,0 +1,125 @@
+name: Shared catalog download executor
+
+on:
+  workflow_call:
+    inputs:
+      repository_id:
+        type: string
+        required: true
+      task_id:
+        type: string
+        required: true
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY:
+        required: false
+      TARGET_WRITE_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.registry.outputs.enabled }}
+      repository_id: ${{ steps.registry.outputs.repository_id }}
+      task_id: ${{ steps.registry.outputs.task_id }}
+      target_repository: ${{ steps.registry.outputs.target_repository }}
+      collector_repository: ${{ steps.registry.outputs.collector_repository }}
+      target_branch: ${{ steps.registry.outputs.target_branch }}
+      data_path: ${{ steps.registry.outputs.data_path }}
+      collector_entrypoint: ${{ steps.registry.outputs.collector_entrypoint }}
+      processor_entrypoint: ${{ steps.registry.outputs.processor_entrypoint }}
+    steps:
+      - name: Checkout download branch registry
+        uses: actions/checkout@v7
+        with:
+          repository: Eloco/open-source-downloads
+          ref: download
+          path: orchestrator
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Resolve stable repository ID and task
+        id: registry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}
+          OPEN_SOURCE_COLLECTOR_READ_KEY: ${{ secrets.OPEN_SOURCE_COLLECTOR_READ_KEY }}
+          REPOSITORY_ID: ${{ inputs.repository_id }}
+          TASK_ID: ${{ inputs.task_id }}
+        run: |
+          python3 orchestrator/scripts/resolve_catalog.py \
+            orchestrator/catalogs.json "$REPOSITORY_ID" "$TASK_ID"
+
+  collect:
+    needs: resolve
+    if: needs.resolve.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout private collector code
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ needs.resolve.outputs.collector_repository }}
+          ref: main
+          path: collector
+          ssh-key: ${{ secrets.OPEN_SOURCE_COLLECTOR_READ_KEY }}
+
+      - name: Checkout target site code
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ needs.resolve.outputs.target_repository }}
+          ref: main
+          path: site-code
+          token: ${{ secrets.TARGET_WRITE_TOKEN }}
+
+      - name: Checkout target data branch
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ needs.resolve.outputs.target_repository }}
+          ref: ${{ needs.resolve.outputs.target_branch }}
+          path: snapshot
+          token: ${{ secrets.TARGET_WRITE_TOKEN }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Download, prepare, and forward this task
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COLLECTOR_ENTRYPOINT: ${{ needs.resolve.outputs.collector_entrypoint }}
+          PROCESSOR_ENTRYPOINT: ${{ needs.resolve.outputs.processor_entrypoint }}
+          DATA_PATH: ${{ needs.resolve.outputs.data_path }}
+          REPOSITORY_ID: ${{ needs.resolve.outputs.repository_id }}
+          TASK_ID: ${{ needs.resolve.outputs.task_id }}
+          TARGET_BRANCH: ${{ needs.resolve.outputs.target_branch }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/collector-data" "$RUNNER_TEMP/site-data"
+          cp -a "snapshot/$DATA_PATH/." "$RUNNER_TEMP/collector-data/"
+          cp -a "snapshot/$DATA_PATH/." "$RUNNER_TEMP/site-data/"
+          python3 "collector/$COLLECTOR_ENTRYPOINT" \
+            --data-dir "$RUNNER_TEMP/collector-data"
+          python3 "site-code/$PROCESSOR_ENTRYPOINT" \
+            --snapshot "$RUNNER_TEMP/collector-data/items.json" \
+            --data-dir "$RUNNER_TEMP/site-data"
+          if [ -f "$RUNNER_TEMP/collector-data/translations.json" ]; then
+            cp "$RUNNER_TEMP/collector-data/translations.json" \
+              "$RUNNER_TEMP/site-data/translations.json"
+          fi
+          cp -a "$RUNNER_TEMP/site-data/." "snapshot/$DATA_PATH/"
+          git -C snapshot add "$DATA_PATH"
+          if ! git -C snapshot diff --cached --quiet; then
+            git -C snapshot config user.name "downloads-bot"
+            git -C snapshot config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C snapshot commit -m "chore(data): refresh ${REPOSITORY_ID}-${TASK_ID}"
+            git -C snapshot push origin "HEAD:$TARGET_BRANCH"
+            echo "[forwarded] catalog $REPOSITORY_ID task $TASK_ID updated"
+          else
+            echo "[skip] catalog $REPOSITORY_ID task $TASK_ID is unchanged"
+          fi

@@ -1,0 +1,22 @@
+name: Collect Wiki Leak Sentinel archives
+
+on:
+  workflow_call:
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY:
+        required: false
+      TARGET_WRITE_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    uses: Eloco/open-source-downloads/.github/workflows/catalog-download.yml@download
+    with:
+      repository_id: "1502251680"
+      task_id: archives
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY: ${{ secrets.OPEN_SOURCE_COLLECTOR_READ_KEY }}
+      TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}

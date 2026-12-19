@@ -1,0 +1,22 @@
+name: Collect Leak Sentinel postings
+
+on:
+  workflow_call:
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY:
+        required: false
+      TARGET_WRITE_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    uses: Eloco/open-source-downloads/.github/workflows/catalog-download.yml@download
+    with:
+      repository_id: "1502199766"
+      task_id: postings
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY: ${{ secrets.OPEN_SOURCE_COLLECTOR_READ_KEY }}
+      TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}

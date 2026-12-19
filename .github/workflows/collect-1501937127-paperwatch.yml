@@ -1,0 +1,22 @@
+name: Collect Quantum Threat Radar paper watch
+
+on:
+  workflow_call:
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY:
+        required: false
+      TARGET_WRITE_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    uses: Eloco/open-source-downloads/.github/workflows/catalog-download.yml@download
+    with:
+      repository_id: "1501937127"
+      task_id: paperwatch
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY: ${{ secrets.OPEN_SOURCE_COLLECTOR_READ_KEY }}
+      TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}

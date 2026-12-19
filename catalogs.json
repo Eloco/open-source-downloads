@@ -1,0 +1,54 @@
+{
+ "schema_version": 1,
+ "collector_repository": "Eloco/open-source-collector",
+ "catalogs": {
+  "1501915239": {
+   "name": "Vietnam Gov Radar",
+   "tasks": {
+    "documents": {
+     "enabled": true,
+     "target_branch": "data",
+     "data_path": "data",
+     "collector_entrypoint": "collectors/vn_gov_radar/run.py",
+     "processor_entrypoint": "build.py"
+    }
+   }
+  },
+  "1501937127": {
+   "name": "Quantum Threat Radar",
+   "tasks": {
+    "paperwatch": {
+     "enabled": true,
+     "target_branch": "data",
+     "data_path": "data",
+     "collector_entrypoint": "collectors/quantum_threat_radar/run.py",
+     "processor_entrypoint": "prepare_data.py"
+    }
+   }
+  },
+  "1502199766": {
+   "name": "Leak Sentinel",
+   "tasks": {
+    "postings": {
+     "enabled": true,
+     "target_branch": "data",
+     "data_path": "data",
+     "collector_entrypoint": "collectors/leak_sentinel/run.py",
+     "processor_entrypoint": "prepare_data.py"
+    }
+   }
+  },
+  "1502251680": {
+   "name": "Wiki Leak Sentinel",
+   "tasks": {
+    "archives": {
+     "enabled": true,
+     "target_branch": "data",
+     "data_path": "data",
+     "collector_entrypoint": "collectors/wiki_leak_sentinel/run.py",
+     "processor_entrypoint": "prepare_data.py"
+    }
+   }
+  }
+ }
+}
