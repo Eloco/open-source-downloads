@@ -1,0 +1,34 @@
+name: Schedule catalog downloads
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect_1501915239_documents:
+    uses: Eloco/open-source-downloads/.github/workflows/collect-1501915239-documents.yml@download
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY: ${{ secrets.OPEN_SOURCE_COLLECTOR_READ_KEY }}
+      TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}
+
+  collect_1501937127_paperwatch:
+    uses: Eloco/open-source-downloads/.github/workflows/collect-1501937127-paperwatch.yml@download
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY: ${{ secrets.OPEN_SOURCE_COLLECTOR_READ_KEY }}
+      TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}
+
+  collect_1502199766_postings:
+    uses: Eloco/open-source-downloads/.github/workflows/collect-1502199766-postings.yml@download
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY: ${{ secrets.OPEN_SOURCE_COLLECTOR_READ_KEY }}
+      TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}
+
+  collect_1502251680_archives:
+    uses: Eloco/open-source-downloads/.github/workflows/collect-1502251680-archives.yml@download
+    secrets:
+      OPEN_SOURCE_COLLECTOR_READ_KEY: ${{ secrets.OPEN_SOURCE_COLLECTOR_READ_KEY }}
+      TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}

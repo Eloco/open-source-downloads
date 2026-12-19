@@ -1,0 +1,133 @@
+name: Deploy workers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "worker/**"
+      - "worker-radar/**"
+      - ".github/workflows/deploy-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-workers
+  cancel-in-progress: false
+
+# 约定：Worker 脚本名就是它的 *.workers.dev 子域名，而这个仓库是公开的。
+# 因此脚本名和站点地址一律不进仓库，只从 repository secrets 注入：
+#   SNAPSHOT_WORKER_NAME / SNAPSHOT_SITE_URL   快照目录站
+#   RADAR_WORKER_NAME   / RADAR_SITE_URL       量子威胁雷达
+# wrangler.toml 里的 name 是占位符 __INJECTED_BY_CI__，部署前由下面的步骤替换。
+
+jobs:
+  deploy:
+    name: 快照目录站
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inject worker name
+        working-directory: worker
+        env:
+          WORKER_NAME: ${{ secrets.SNAPSHOT_WORKER_NAME }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WORKER_NAME:-}" ]; then echo "SNAPSHOT_WORKER_NAME 未配置"; exit 1; fi
+          sed -i "s|^name = .*|name = \"${WORKER_NAME}\"|" wrangler.toml
+          echo "worker name injected (${#WORKER_NAME} chars)"
+
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
+
+      - name: Smoke test snapshot hub
+        env:
+          SITE_URL: ${{ secrets.SNAPSHOT_SITE_URL }}
+        run: |
+          set -uo pipefail
+          if [ -z "${SITE_URL:-}" ]; then echo "SNAPSHOT_SITE_URL 未配置"; exit 1; fi
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -sS --max-time 15 -o /tmp/sh.json -w '%{http_code}' \
+              "${SITE_URL}/health" || echo 000)
+            echo "attempt $i -> HTTP $code"
+            cat /tmp/sh.json 2>/dev/null || true
+            echo
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "快照站健康检查未通过"
+          exit 1
+
+  deploy-radar:
+    name: 量子威胁雷达
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inject worker name
+        working-directory: worker-radar
+        env:
+          WORKER_NAME: ${{ secrets.RADAR_WORKER_NAME }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WORKER_NAME:-}" ]; then echo "RADAR_WORKER_NAME 未配置"; exit 1; fi
+          sed -i "s|^name = .*|name = \"${WORKER_NAME}\"|" wrangler.toml
+          echo "worker name injected (${#WORKER_NAME} chars)"
+
+      # data 分支来自私有仓库，raw.githubusercontent 取不到，Worker 改用
+      # GitHub Contents API。先把令牌推进 Worker secret，再部署，避免中间态 502。
+      - name: Push GH_TOKEN to Worker secret
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_READ: ${{ secrets.TARGET_WRITE_TOKEN }}
+          WORKER_NAME: ${{ secrets.RADAR_WORKER_NAME }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_READ:-}" ]; then echo "TARGET_WRITE_TOKEN 未配置"; exit 1; fi
+          if [ -z "${WORKER_NAME:-}" ]; then echo "RADAR_WORKER_NAME 未配置"; exit 1; fi
+          body=$(jq -n --arg v "$GH_READ" '{name:"GH_TOKEN",type:"secret_text",text:$v}')
+          code=$(curl -sS -o /tmp/cf.json -w '%{http_code}' -X PUT \
+            "https://api.cloudflare.com/client/v4/accounts/${CF_ACCT}/workers/scripts/${WORKER_NAME}/secrets" \
+            -H "Authorization: Bearer ${CF_TOKEN}" \
+            -H 'content-type: application/json' \
+            --data "$body")
+          jq -r '.success, (.errors//[])' /tmp/cf.json || true
+          # CF 建 secret 成功返回 201，不是 200；以 success 字段为准
+          if [ "$code" != "200" ] && [ "$code" != "201" ]; then
+            echo "secret 写入失败 HTTP $code"; exit 1
+          fi
+          jq -e '.success == true' /tmp/cf.json >/dev/null || { echo "secret 写入被拒"; exit 1; }
+
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker-radar
+          command: deploy
+
+      # 部署后自检：/health 内部会带令牌实拉两个文件，200 才算能读到私有仓。
+      # runners 出口不受本地网络限制，这是唯一可靠的验证点。
+      - name: Smoke test radar worker
+        env:
+          SITE_URL: ${{ secrets.RADAR_SITE_URL }}
+        run: |
+          set -uo pipefail
+          if [ -z "${SITE_URL:-}" ]; then echo "RADAR_SITE_URL 未配置"; exit 1; fi
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -sS --max-time 15 -o /tmp/h.json -w '%{http_code}' \
+              "${SITE_URL}/health" || echo 000)
+            echo "attempt $i -> HTTP $code"
+            cat /tmp/h.json 2>/dev/null || true
+            echo
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "健康检查未通过：Worker 取不到上游"
+          exit 1
