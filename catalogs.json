@@ -49,6 +49,19 @@
      "processor_entrypoint": "prepare_data.py"
     }
    }
+  },
+  "1500056286": {
+   "name": "Aviation Marine Radar",
+   "tasks": {
+    "events": {
+     "enabled": true,
+     "target_branch": "data",
+     "data_path": "data",
+     "collector_entrypoint": "collectors/aviation_marine_radar/run.py",
+     "processor_entrypoint": "prepare_data.py",
+     "history": "squash"
+    }
+   }
   }
  }
 }

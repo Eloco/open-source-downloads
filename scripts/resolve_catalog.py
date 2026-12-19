@@ -55,6 +55,7 @@ def main() -> int:
     if target.get("archived") or target.get("disabled"):
         raise ValueError("Target repository is archived or disabled")
 
+    task.setdefault("history", "append")
     values = {
         "enabled": "true",
         "repository_id": repository_id,
