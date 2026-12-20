@@ -1,0 +1,12 @@
+# 真实脚本名 = Worker 子域名，由 CI 从 SECRET 注入；本地部署前自己改这一行，别提交。
+name = "__INJECTED_BY_CI__"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[observability]
+enabled = true
+
+# 自定义域名（zone 在同一账号时取消注释后重新 deploy）
+# [[routes]]
+# pattern = "<你的自定义域>"
+# custom_domain = true

@@ -1,0 +1,10 @@
+# Real script name is injected by CI from a repository secret; do not commit it.
+name = "__INJECTED_BY_CI__"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[observability]
+enabled = true
+
+# No cron trigger and no KV binding on purpose: a scheduled job fetches
+# the data, this Worker only reads the published snapshot.

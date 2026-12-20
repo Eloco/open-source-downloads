@@ -1,0 +1,23 @@
+name: Schedule frequent download
+
+on:
+  schedule:
+    # Off-peak minutes; GitHub drops schedule slots under load, and the
+    # page marks data stale after 30 minutes, so a few missed slots are OK.
+    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-events
+  cancel-in-progress: false
+
+jobs:
+  collect_events:
+    uses: Eloco/open-source-downloads/.github/workflows/collect-events.yml@download
+    secrets:
+      SOURCE_READ_KEY: ${{ secrets.SOURCE_READ_KEY }}
+      TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}
+      SOURCE_REPOSITORY: ${{ secrets.SOURCE_REPOSITORY }}
