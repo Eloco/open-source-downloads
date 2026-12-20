@@ -1,0 +1,24 @@
+name: Collect archives
+
+on:
+  workflow_call:
+    secrets:
+      SOURCE_READ_KEY:
+        required: false
+      TARGET_WRITE_TOKEN:
+        required: false
+      SOURCE_REPOSITORY:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    uses: Eloco/open-source-downloads/.github/workflows/catalog-download.yml@download
+    with:
+      task_id: archives
+    secrets:
+      SOURCE_READ_KEY: ${{ secrets.SOURCE_READ_KEY }}
+      TARGET_WRITE_TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}
+      SOURCE_REPOSITORY: ${{ secrets.SOURCE_REPOSITORY }}
