@@ -1,0 +1,43 @@
+name: publish-radar-digest
+
+on:
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-radar-digest
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build digest from private snapshots
+        env:
+          TOKEN: ${{ secrets.TARGET_WRITE_TOKEN }}
+          SOURCES: ${{ secrets.RADAR_SOURCES }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys
+          if not os.environ.get("SOURCES"):
+              sys.exit("RADAR_SOURCES secret is empty")
+          subprocess.run([sys.executable, "scripts/build_radar_digest.py"], check=True)
+          PY
+
+      - name: Commit digest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/radar/digest.json
+          if git diff --staged --quiet; then
+            echo "no change"
+          else
+            git commit -m "chore: refresh public radar digest"
+            git push
+          fi
