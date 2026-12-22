@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-22T06:58:49Z",
+ "generated_at": "2026-12-22T19:35:43Z",
  "note": "Public read-only mirror of two private radar snapshots. No credentials required to read this file.",
  "quantum": {
-  "checked_at": "2026-12-22T00:46:01Z",
+  "checked_at": "2026-12-22T14:16:26Z",
   "baseline_date": "2026-12-18",
   "version": "v2.1",
   "verdict": {
@@ -232,15 +232,15 @@
   ],
   "arxiv": {
    "query": "abs:\"elliptic curve discrete logarithm\" OR abs:ECDLP OR abs:secp256k1 OR abs:\"Shor\" AND abs:\"elliptic curve\"",
-   "last_run": "2026-12-22T00:46:01Z",
+   "last_run": "2026-12-22T14:16:26Z",
    "last_run_ok": true,
    "total_seen": 24,
    "new_since_last": 24,
    "error": null,
    "items": [
     {
-     "id": "http://arxiv.org/abs/2612.30844v1",
-     "url": "https://arxiv.org/abs/2612.30844v1",
+     "id": "http://arxiv.org/abs/2612.30844v2",
+     "url": "https://arxiv.org/abs/2612.30844v2",
      "title": "Measured quantum attack kernels on superconducting processors: a pre-registered prediction study and its pairing with code-level cryptographic inventories",
      "published": "2026-12-18T14:23:34Z",
      "summary": "Migration away from quantum-vulnerable public-key cryptography is planned against published fault-tolerant resource estimates, while hardware demonstrations of small Shor and Grover circuits are reported separately. We report a pre-registered study that measures textbook-scale cryptographic kernels (Grover search, toy-cipher key search, order finding and small discrete logarithms) on two 156-qubit",
