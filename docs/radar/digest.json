@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-24T06:38:29Z",
+ "generated_at": "2026-12-24T19:10:51Z",
  "note": "Public read-only mirror of two private radar snapshots. No credentials required to read this file.",
  "quantum": {
-  "checked_at": "2026-12-24T06:18:33Z",
+  "checked_at": "2026-12-24T18:53:06Z",
   "baseline_date": "2026-12-18",
   "version": "v2.1",
   "verdict": {
@@ -232,7 +232,7 @@
   ],
   "arxiv": {
    "query": "abs:\"elliptic curve discrete logarithm\" OR abs:ECDLP OR abs:secp256k1 OR abs:\"Shor\" AND abs:\"elliptic curve\"",
-   "last_run": "2026-12-24T06:18:33Z",
+   "last_run": "2026-12-24T18:53:06Z",
    "last_run_ok": true,
    "total_seen": 24,
    "new_since_last": 24,
