@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-29T07:37:17Z",
+ "generated_at": "2026-12-29T20:24:05Z",
  "note": "Public read-only mirror of two private radar snapshots. No credentials required to read this file.",
  "quantum": {
-  "checked_at": "2026-12-29T07:19:38Z",
+  "checked_at": "2026-12-29T20:06:18Z",
   "baseline_date": "2026-12-18",
   "version": "v2.1",
   "verdict": {
@@ -232,12 +232,22 @@
   ],
   "arxiv": {
    "query": "abs:\"elliptic curve discrete logarithm\" OR abs:ECDLP OR abs:secp256k1 OR abs:\"Shor\" AND abs:\"elliptic curve\"",
-   "last_run": "2026-12-29T07:19:38Z",
+   "last_run": "2026-12-29T20:06:18Z",
    "last_run_ok": true,
    "total_seen": 24,
    "new_since_last": 24,
    "error": null,
    "items": [
+    {
+     "id": "http://arxiv.org/abs/2612.44965v1",
+     "url": "https://arxiv.org/abs/2612.44965v1",
+     "title": "Quantum Attacks on P-256 and secp256k1: An Apples-to-Apples Fault-Tolerant Cost Audit Through 2026",
+     "published": "2026-12-28T14:54:40Z",
+     "summary": "Estimates of the quantum resources needed to break 256-bit elliptic curves fell sharply in 2026, but the headline figures mix logical and physical qubits, secp256k1 and NIST P-256, single-shot and expected runtimes, and different error-correction stacks. We re-cost 20 circuit variants from 11 studies (2017-2026) under one fault-tolerant model with three surface-code stacks, the most aggressive cal",
+     "authors": [
+      "Konstantinos Karagiannis"
+     ]
+    },
     {
      "id": "http://arxiv.org/abs/2612.30844v2",
      "url": "https://arxiv.org/abs/2612.30844v2",
@@ -521,17 +531,6 @@
       "J Cameron Patterson",
       "William J Buchanan",
       "Callum Turino"
-     ]
-    },
-    {
-     "id": "http://arxiv.org/abs/2504.04559v2",
-     "url": "https://arxiv.org/abs/2504.04559v2",
-     "title": "Efficient Algorithms for Isogeny Computation on Hyperelliptic Curves: Their Applications in Post-Quantum Cryptography",
-     "published": "2025-04-06T17:15:10Z",
-     "summary": "We present e cient algorithms for computing isogenies between hyperelliptic curves, leveraging higher genus curves to enhance cryptographic protocols in the post-quantum context. Our algorithms reduce the computational complexity of isogeny computations from O(g4) to O(g3) operations for genus 2 curves, achieving significant ciency gains over traditional elliptic curve methods. Detailed pseudocode",
-     "authors": [
-      "Mohammed El Baraka",
-      "Siham Ezzouak"
      ]
     }
    ]
